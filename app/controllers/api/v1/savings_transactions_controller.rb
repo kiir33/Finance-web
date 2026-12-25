@@ -1,18 +1,20 @@
 module Api
   module V1
     class SavingsTransactionsController < ApplicationController
+      before_action :admin_only!, only: %i[create]
+
       def index
-        transactions = SavingsTransaction.where(deleted_at: nil)
+        transactions = visible_transactions
         render json: { data: transactions }, status: :ok
       end
 
       def show
-        tx = SavingsTransaction.find_by!(public_id: params[:id], deleted_at: nil)
+        tx = visible_transactions.find_by!(public_id: params[:id])
         render json: { data: tx }, status: :ok
       end
 
       def create
-        tx = SavingsTransaction.new(savings_transaction_params)
+        tx = SavingsTransaction.new(savings_transaction_params.except(:lock_version, :force_update))
         if tx.save
           render json: { data: tx }, status: :created
         else
@@ -22,8 +24,13 @@ module Api
 
       private
 
+      def visible_transactions
+        scope = SavingsTransaction.where(deleted_at: nil).joins(savings_account: :member)
+        current_user.admin? ? scope : scope.where(members: { user_id: current_user.id })
+      end
+
       def savings_transaction_params
-        params.permit(:savings_account_id, :amount, :transaction_type, :public_id, :lock_version)
+        params.permit(:savings_account_id, :amount, :transaction_type, :public_id, :lock_version, :force_update)
       end
     end
   end
