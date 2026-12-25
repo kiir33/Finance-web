@@ -45,6 +45,15 @@ module Api
         @admin.assert_response :ok
         assert_equal "0.06", config.reload.config_value
       end
+
+      test "admin can soft-delete a system config (sets deleted_at)" do
+        config = system_configs(:loan_max_amount)
+        assert_no_difference -> { SystemConfig.count } do
+          @admin.delete api_v1_url(key: config.config_key), headers: @admin_headers, as: :json
+        end
+        @admin.assert_response :ok
+        assert config.reload.deleted_at.present?
+      end
     end
   end
 end
