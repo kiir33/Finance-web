@@ -21,6 +21,9 @@ gem "stimulus-rails"
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 gem "bcrypt", "~> 3.1.7"
 
+# CSV import/export (stdlib bundled gem since Ruby 3.4)
+gem "csv"
+
 # Load environment variables from .env
 gem "dotenv-rails", groups: %i[development test]
 

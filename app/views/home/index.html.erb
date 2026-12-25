@@ -26,6 +26,27 @@
       <p class="text-2xl font-bold"><%= @active_loan_count %></p>
       <%= link_to "Manage loans", loans_path, class: "btn btn-outline text-xs mt-2" %>
     </div>
+
+    <div class="card">
+      <h3 class="text-sm font-medium text-gray-500 mb-2">Sync Status</h3>
+      <div class="space-y-3">
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-text-muted">Last synced at</span>
+          <span class="font-mono"><%= @last_synced_at&.strftime("%Y-%m-%d %H:%M:%S") || "Never" %></span>
+        </div>
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-text-muted">Pending uploads</span>
+          <span class="font-bold <%= @pending_uploads_count.positive? ? "text-danger" : "text-success" %>"><%= @pending_uploads_count %></span>
+        </div>
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-text-muted">Last result</span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="<%= sync_result_badge_class %> w-2 h-2 rounded-full"></span>
+            <%= @last_sync_result.humanize %>
+          </span>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div class="card mb-6">
@@ -141,6 +162,27 @@
       <% else %>
         <p class="text-sm text-gray-500">No repayments yet.</p>
       <% end %>
+    </div>
+
+    <div class="card mb-6">
+      <h3 class="text-sm font-medium text-gray-500 mb-4">Sync Status</h3>
+      <div class="space-y-2">
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-text-muted">Last synced at</span>
+          <span class="font-mono"><%= @last_synced_at&.strftime("%Y-%m-%d %H:%M:%S") || "Never" %></span>
+        </div>
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-text-muted">Pending uploads</span>
+          <span class="font-bold <%= @pending_uploads_count.positive? ? "text-danger" : "text-success" %>"><%= @pending_uploads_count %></span>
+        </div>
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-text-muted">Last result</span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="<%= sync_result_badge_class %> w-2 h-2 rounded-full"></span>
+            <%= @last_sync_result.humanize %>
+          </span>
+        </div>
+      </div>
     </div>
 
     <div class="mt-6">

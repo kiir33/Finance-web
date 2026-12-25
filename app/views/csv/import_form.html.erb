@@ -1,0 +1,39 @@
+<%= content_for :title, "CSV Import" %>
+
+<h1 class="text-2xl font-bold mb-6">Import CSV</h1>
+
+<p class="mb-6">Upload a CSV file to import members or loans. The first row must be a header row.</p>
+
+<div class="card mb-6">
+  <h3 class="text-sm font-medium text-gray-500 mb-4">Import <%= params[:resource]&.humanize || "resource" %></h3>
+
+  <%= form_with url: csv_import_path, method: :post, data: { turbo: false }, class: "space-y-4" do |form| %>
+    <div>
+      <%= form.label :resource, "Resource", class: "form-label" %>
+      <%= form.select :resource,
+        options_for_select([["Members", "members"], ["Loans", "loans"]], params[:resource]),
+        {}, class: "form-input" %>
+    </div>
+
+    <div>
+      <%= form.label :file, "CSV file", class: "form-label" %>
+      <%= form.file_field :file, accept: ".csv", class: "form-input block" %>
+    </div>
+
+    <div class="flex gap-3">
+      <%= form.submit "Import", class: "btn btn-primary" %>
+      <%= link_to "Cancel", csv_path, class: "btn btn-outline" %>
+    </div>
+  <% end %>
+
+  <div class="mt-4 p-4 bg-info/10 border border-info/20 rounded-lg">
+    <h4 class="text-sm font-medium text-info mb-2">Expected columns</h4>
+    <ul class="text-sm text-text-muted list-disc list-inside space-y-1">
+      <li><strong>Members:</strong> member_id, name, phone_number, address</li>
+      <li><strong>Loans:</strong> member_id (member code), amount, interest_rate, tenure_months</li>
+    </ul>
+    <p class="text-xs text-text-muted mt-2">Loan imports are validated against the 80% savings cap; rows that fail validation are skipped and reported.</p>
+  </div>
+</div>
+
+<%= link_to "Back to CSV Import / Export", csv_path, class: "btn btn-outline" %>

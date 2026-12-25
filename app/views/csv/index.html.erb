@@ -1,0 +1,47 @@
+<%= content_for :title, "CSV Import / Export" %>
+
+<h1 class="text-2xl font-bold mb-6">CSV Import / Export</h1>
+
+<p class="mb-6">Export or import group data as CSV. Exports include all non-archived records. Imports create or update records.</p>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+  <div class="card">
+    <h3 class="text-sm font-medium text-gray-500 mb-4">Export CSV</h3>
+    <p class="text-sm text-text-muted mb-4">Download a snapshot of a resource as CSV.</p>
+
+    <%= form_with url: csv_export_path, method: :post, class: "space-y-3" do |form| %>
+      <div>
+        <%= form.label :resource, "Resource", class: "form-label" %>
+        <%= form.select :resource, options_for_select(export_resource_options), {}, class: "form-input" %>
+      </div>
+      <%= form.submit "Export CSV", class: "btn btn-primary" %>
+    <% end %>
+  </div>
+
+  <div class="card">
+    <h3 class="text-sm font-medium text-gray-500 mb-4">Import CSV</h3>
+    <p class="text-sm text-text-muted mb-4">Import members or loans from a CSV file.</p>
+
+    <%= link_to "Import members / loans", csv_import_path, class: "btn btn-primary" %>
+  </div>
+
+</div>
+
+<h3 class="text-sm font-medium text-gray-500 mb-3 mt-8">Exportable resources</h3>
+<ul class="list-disc list-inside text-sm text-text-muted mb-4">
+  <% CsvController::EXPORT_RESOURCES.each do |resource| %>
+    <li><%= resource.humanize %></li>
+  <% end %>
+</ul>
+
+<h3 class="text-sm font-medium text-gray-500 mb-3">Importable resources</h3>
+<ul class="list-disc list-inside text-sm text-text-muted mb-4">
+  <% CsvController::IMPORT_RESOURCES.each do |resource| %>
+    <li><%= resource.humanize %></li>
+  <% end %>
+</ul>
+
+<%# Helpers kept private to the controller; these constants are exposed for the view. %>
+
+<%= link_to "Back to Dashboard", root_path, class: "btn btn-outline mt-6" %>
