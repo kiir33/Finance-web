@@ -7,8 +7,23 @@
     <%= form.collection_select :member_id, @members, :id, :member_id, {}, class: "form-input" %>
   </div>
 
+  <div class="mb-4">
+    <%= form.label :amount, "Amount", class: "form-label" %>
+    <%= form.text_field :amount, class: "form-input", placeholder: "0.00" %>
+  </div>
+
+  <div class="mb-4">
+    <%= form.label :interest_rate, "Interest Rate (%)", class: "form-label" %>
+    <%= form.text_field :interest_rate, class: "form-input", placeholder: "e.g. 5.00" %>
+  </div>
+
+  <div class="mb-4">
+    <%= form.label :tenure_months, "Tenure (months)", class: "form-label" %>
+    <%= form.number_field :tenure_months, class: "form-input", placeholder: "e.g. 12" %>
+  </div>
+
   <div>
-    <%= form.submit loan.persisted? ? "Update" : "Create", class: "btn btn-primary" %>
+    <%= form.submit loan.persisted? ? "Update" : "Disburse Loan", class: "btn btn-primary" %>
     <%= link_to "Cancel", loans_path, class: "btn btn-outline ml-2" %>
   </div>
 <% end %>
