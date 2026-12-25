@@ -30,7 +30,8 @@ module Api
       end
 
       def loan_repayment_params
-        params.permit(:loan_id, :amount, :public_id, :lock_version, :force_update)
+        params.permit(:loan_id, :amount, :principal_amount, :interest_amount, :date,
+                      :public_id, :lock_version, :force_update)
       end
     end
   end

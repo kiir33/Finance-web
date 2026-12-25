@@ -21,9 +21,10 @@ class LoanRepaymentsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "create adds a loan repayment and redirects" do
-    loan = loans(:one)
+    member = members(:one)
+    loan = Loan.create!(member: member, amount: 70.00)
     assert_difference -> { LoanRepayment.count }, 1 do
-      post loan_repayments_url, params: { loan_repayment: { loan_id: loan.id, amount: 50 } }
+      post loan_repayments_url, params: { loan_repayment: { loan_id: loan.id, principal_amount: 50, interest_amount: 10 } }
     end
     assert_redirected_to loan_repayment_path(LoanRepayment.last)
   end

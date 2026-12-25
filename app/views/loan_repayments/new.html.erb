@@ -1,7 +1,41 @@
-<%= content_for :title, "New Loan Repayment" %>
+<%= content_for :title, "Record Loan Repayment" %>
 
-<h1 class="text-2xl font-bold mb-6">New Loan Repayment</h1>
+<h1 class="text-2xl font-bold mb-6">Loan Repayment</h1>
 
 <div class="card">
-  <%= render "shared/loan_repayment_form", repayment: @repayment %>
+  <%= form_with model: @repayment, local: true do |form| %>
+    <%= render "shared/form_errors", object: form.object %>
+
+    <div class="mb-4">
+      <%= form.label :loan_id, "Loan", class: "form-label" %>
+      <%= form.select :loan_id,
+        options_for_select(@loans.map { |loan| [
+          "#{loan.member.member_id} - #{number_to_currency(loan.amount || 0)}",
+          loan.id
+        ] }, include_blank: "Select a loan"),
+        class: "form-input" %>
+    </div>
+
+    <div class="mb-4">
+      <%= form.label :principal_amount, "Principal Amount", class: "form-label" %>
+      <%= form.number_field :principal_amount, class: "form-input", step: "0.01", min: "0" %>
+      <p class="text-text-muted text-sm mt-1">Amount applied toward the loan principal.</p>
+    </div>
+
+    <div class="mb-4">
+      <%= form.label :interest_amount, "Interest Amount", class: "form-label" %>
+      <%= form.number_field :interest_amount, class: "form-input", step: "0.01", min: "0" %>
+      <p class="text-text-muted text-sm mt-1">Interest portion of the repayment.</p>
+    </div>
+
+    <div class="mb-4">
+      <%= form.label :date, "Date", class: "form-label" %>
+      <%= form.date_field :date, class: "form-input" %>
+    </div>
+
+    <div>
+      <%= form.submit "Record", class: "btn btn-primary" %>
+      <%= link_to "Cancel", loan_repayments_path, class: "btn btn-outline ml-2" %>
+    </div>
+  <% end %>
 </div>
