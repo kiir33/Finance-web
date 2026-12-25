@@ -10,8 +10,9 @@
 # Ignore installed gems in vendor/bundle.
 /vendor/bundle
 
-# Ignore all environment files.
-/.env*
+# Ignore real environment files (secrets) but keep the committed examples.
+/.env
+/.env.production
 
 # Ignore all logfiles and tempfiles.
 /log/*
