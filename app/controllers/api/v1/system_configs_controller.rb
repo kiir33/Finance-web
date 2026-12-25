@@ -34,7 +34,7 @@ module Api
       def destroy
         return unless admin_only!
         config = SystemConfig.find_by!(config_key: params[:key])
-        config.destroy
+        config.update(deleted_at: Time.current)
         render json: { data: { message: "Config deleted" } }, status: :ok
       end
 
