@@ -13,7 +13,14 @@ class SavingsAccount < ApplicationRecord
   def balance
     deposits = savings_transactions.where(deleted_at: nil, transaction_type: "deposit").sum(:amount)
     withdrawals = savings_transactions.where(deleted_at: nil, transaction_type: "withdrawal").sum(:amount)
-    deposits - withdrawals
+    (deposits || 0) - (withdrawals || 0)
+  end
+
+  # Business rule: a withdrawal may not exceed the current balance.
+  def can_withdraw?(amount)
+    return false if amount.nil?
+
+    amount.to_d <= balance
   end
 
   private

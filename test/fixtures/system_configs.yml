@@ -13,3 +13,10 @@ loan_max_amount:
   config_type: "loan"
   description: "Maximum loan amount per member"
   lock_version: 1
+
+savings_cap_percentage:
+  config_key: "savings_cap_percentage"
+  config_value: "80"
+  config_type: "savings"
+  description: "Maximum loan amount as percentage of savings (80% cap)"
+  lock_version: 1
