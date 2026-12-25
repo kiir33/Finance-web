@@ -1,18 +1,20 @@
 module Api
   module V1
     class LoanRepaymentsController < ApplicationController
+      before_action :admin_only!, only: %i[create]
+
       def index
-        repayments = LoanRepayment.where(deleted_at: nil)
+        repayments = visible_repayments
         render json: { data: repayments }, status: :ok
       end
 
       def show
-        repayment = LoanRepayment.find_by!(public_id: params[:id], deleted_at: nil)
+        repayment = visible_repayments.find_by!(public_id: params[:id])
         render json: { data: repayment }, status: :ok
       end
 
       def create
-        repayment = LoanRepayment.new(loan_repayment_params)
+        repayment = LoanRepayment.new(loan_repayment_params.except(:lock_version, :force_update))
         if repayment.save
           render json: { data: repayment }, status: :created
         else
@@ -22,8 +24,13 @@ module Api
 
       private
 
+      def visible_repayments
+        scope = LoanRepayment.where(deleted_at: nil).joins(loan: :member)
+        current_user.admin? ? scope : scope.where(members: { user_id: current_user.id })
+      end
+
       def loan_repayment_params
-        params.permit(:loan_id, :amount, :public_id, :lock_version)
+        params.permit(:loan_id, :amount, :public_id, :lock_version, :force_update)
       end
     end
   end
