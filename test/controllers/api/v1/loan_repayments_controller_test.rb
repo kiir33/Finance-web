@@ -39,11 +39,17 @@ module Api
       end
 
       test "admin can create a loan repayment" do
+<<<<<<< HEAD
         member = members(:one)
         loan = Loan.create!(member: member, amount: 70.00)
         assert_difference -> { LoanRepayment.count }, 1 do
           @admin.post api_v1_loan_repayments_url,
                       params: { loan_id: loan.id, principal_amount: 25, interest_amount: 5 },
+=======
+        assert_difference -> { LoanRepayment.count }, 1 do
+          @admin.post api_v1_loan_repayments_url,
+                      params: { loan_id: loans(:one).id, amount: 25 },
+>>>>>>> origin/main
                       headers: @admin_headers, as: :json
         end
         @admin.assert_response :created

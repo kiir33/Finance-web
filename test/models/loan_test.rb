@@ -22,6 +22,26 @@ class LoanTest < ActiveSupport::TestCase
     assert_includes loan.errors[:amount], "must be greater than 0"
   end
 
+  test "interest rate must be greater than zero when set" do
+    loan = Loan.new(member: members(:one), interest_rate: 0)
+    assert_not loan.valid?
+    assert_includes loan.errors[:interest_rate], "must be greater than 0"
+
+    loan.interest_rate = -5
+    assert_not loan.valid?
+    assert_includes loan.errors[:interest_rate], "must be greater than 0"
+  end
+
+  test "tenure months must be greater than zero when set" do
+    loan = Loan.new(member: members(:one), tenure_months: 0)
+    assert_not loan.valid?
+    assert_includes loan.errors[:tenure_months], "must be greater than 0"
+
+    loan.tenure_months = -12
+    assert_not loan.valid?
+    assert_includes loan.errors[:tenure_months], "must be greater than 0"
+  end
+
   test "loan amount within 80 percent savings cap is valid" do
     loan = Loan.new(member: members(:one), amount: 80)
     assert loan.valid?
