@@ -1,6 +1,6 @@
 class SavingsTransactionsController < ApplicationController
   before_action :require_admin!, only: %i[new create]
-  before_action :set_accounts, only: %i[new create]
+  before_action :set_members_and_accounts, only: %i[new create]
 
   def index
     @transactions = visible_transactions.order(created_at: :desc)
@@ -19,14 +19,19 @@ class SavingsTransactionsController < ApplicationController
     if @transaction.save
       redirect_to @transaction, notice: "Savings transaction was recorded."
     else
+      set_members_and_accounts
       render :new, status: :unprocessable_entity
     end
   end
 
   private
 
-  def set_accounts
-    @accounts = SavingsAccount.where(deleted_at: nil).order(:id)
+  def set_members_and_accounts
+    @members = Member.where(deleted_at: nil).order(:member_id)
+    @accounts = SavingsAccount
+      .where(deleted_at: nil)
+      .joins(:member)
+      .order("members.member_id ASC, savings_accounts.id ASC")
   end
 
   # Admins can see every transaction; members only transactions on their own accounts.
@@ -41,6 +46,7 @@ class SavingsTransactionsController < ApplicationController
   end
 
   def transaction_params
-    params.require(:savings_transaction).permit(:savings_account_id, :amount, :transaction_type)
+    params.require(:savings_transaction)
+      .permit(:savings_account_id, :amount, :transaction_type, :description, :date)
   end
 end
