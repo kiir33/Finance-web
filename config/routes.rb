@@ -42,13 +42,32 @@ Rails.application.routes.draw do
     end
   end
 
+  # CSV import/export (admin only)
+  get "csv", to: "csv#index", as: :csv
+  post "csv/export", to: "csv#export", as: :csv_export
+  get "csv/import", to: "csv#import_form", as: :csv_import
+  post "csv/import", to: "csv#import"
+
+  # Database backup/restore (admin only)
+  get "backups", to: "backups#index", as: :backups
+  post "backups", to: "backups#create"
+  get "backups/:filename/download", to: "backups#download", as: :download_backup, constraints: { filename: /[^\/]+/ }
+  post "backups/restore", to: "backups#restore", as: :restore_backup
+
   # Web UI resources (session-authenticated, HTML). Separate from /api/v1/*.
   resources :members
   resources :loans
   resources :savings_accounts
   resources :savings_transactions, only: %i[index show new create]
   resources :loan_repayments, only: %i[index show new create]
-  resources :group_accounts
+  resources :group_accounts do
+    member do
+      post :transfer_cash_to_bank
+      post :transfer_bank_to_cash
+      post :record_expense
+    end
+  end
+
   resources :group_transactions, only: %i[index show new create]
   resources :audit_logs, only: [ :index ]
   resources :system_configs, param: :config_key

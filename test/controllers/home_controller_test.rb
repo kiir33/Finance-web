@@ -7,6 +7,22 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "admin dashboard shows sync status card" do
+    post session_url, params: { email: "admin@example.com", password: "password123" }
+    get home_index_url
+    assert_response :success
+    assert_select "h3", text: "Sync Status"
+    assert_select "span", text: /Pending uploads/
+    assert_select "span", text: /Last result/
+  end
+
+  test "member dashboard shows sync status card" do
+    post session_url, params: { email: "member@example.com", password: "password123" }
+    get home_index_url
+    assert_response :success
+    assert_select "h3", text: "Sync Status"
+  end
+
   test "shows member dashboard data for a signed-in member" do
     post session_url, params: { email: "member@example.com", password: "password123" }
     get home_index_url
