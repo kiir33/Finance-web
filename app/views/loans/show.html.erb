@@ -4,6 +4,9 @@
 
 <div class="card mb-6">
   <p><strong>Member:</strong> <%= link_to @loan.member.member_id, member_path(@loan.member) %></p>
+  <p><strong>Amount:</strong> <%= number_to_currency(@loan.amount) %></p>
+  <p><strong>Interest Rate:</strong> <%= @loan.interest_rate %>%</p>
+  <p><strong>Tenure:</strong> <%= @loan.tenure_months %> months</p>
 </div>
 
 <%= link_to "Back", loans_path, class: "btn btn-outline ml-2" %>
