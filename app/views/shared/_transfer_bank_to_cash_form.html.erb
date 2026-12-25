@@ -1,0 +1,15 @@
+<div class="card">
+  <h3 class="text-lg font-semibold mb-4">Transfer Bank to Cash</h3>
+  <p class="text-sm text-text-muted mb-4">Move money from the bank balance to the cash balance. Total treasury is unchanged.</p>
+
+  <%= form_with url: transfer_bank_to_cash_group_account_path(group_account), method: :post, local: true do |form| %>
+    <div class="mb-4">
+      <%= form.label :amount, "Amount", class: "form-label" %>
+      <%= form.text_field :amount, class: "form-input", placeholder: "0.00" %>
+    </div>
+
+    <div>
+      <%= form.submit "Transfer to Cash", class: "btn btn-primary" %>
+    </div>
+  <% end %>
+</div>

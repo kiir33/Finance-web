@@ -6,11 +6,11 @@
 # db:schema:load`. When creating a new database, `bin/rails db:schema:load` tends to
 # be faster and is potentially less error prone than running all of your
 # migrations from scratch. Old migrations may fail to apply correctly if those
-# migrations use external dependencies or application code.
+# migrations use external dependencies.
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -57,6 +57,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_120000) do
     t.datetime "deleted_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.decimal "principal_amount", precision: 12, scale: 2
+    t.decimal "interest_amount", precision: 12, scale: 2
+    t.date "date"
     t.index ["loan_id"], name: "index_loan_repayments_on_loan_id"
     t.index ["public_id"], name: "index_loan_repayments_on_public_id", unique: true
   end
@@ -69,6 +72,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_120000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.decimal "amount", precision: 12, scale: 2
+    t.decimal "interest_rate", precision: 5, scale: 2
+    t.integer "tenure_months"
     t.index ["member_id"], name: "index_loans_on_member_id"
     t.index ["public_id"], name: "index_loans_on_public_id", unique: true
   end
@@ -109,6 +114,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_120000) do
     t.datetime "deleted_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.text "description"
+    t.date "date"
     t.index ["public_id"], name: "index_savings_transactions_on_public_id", unique: true
     t.index ["savings_account_id"], name: "index_savings_transactions_on_savings_account_id"
   end
@@ -130,6 +137,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_120000) do
     t.datetime "last_synced_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "last_sync_result", default: "success", null: false
     t.index ["device_id"], name: "index_sync_states_on_device_id", unique: true
   end
 
@@ -181,8 +189,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_120000) do
     t.integer "lock_version"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "username"
+    t.string "phone_number"
     t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["phone_number"], name: "index_users_on_phone_number", unique: true
     t.index ["public_id"], name: "index_users_on_public_id", unique: true
+    t.index ["username"], name: "index_users_on_username", unique: true
   end
 
   add_foreign_key "audit_logs", "users"

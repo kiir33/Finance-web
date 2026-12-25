@@ -1,0 +1,15 @@
+<div class="card">
+  <h3 class="text-lg font-semibold mb-4">Record Expense</h3>
+  <p class="text-sm text-text-muted mb-4">Record a group expense paid from the cash balance. Total treasury is reduced.</p>
+
+  <%= form_with url: record_expense_group_account_path(group_account), method: :post, local: true do |form| %>
+    <div class="mb-4">
+      <%= form.label :amount, "Amount", class: "form-label" %>
+      <%= form.text_field :amount, class: "form-input", placeholder: "0.00" %>
+    </div>
+
+    <div>
+      <%= form.submit "Record Expense", class: "btn btn-primary" %>
+    </div>
+  <% end %>
+</div>

@@ -18,9 +18,16 @@ class LoansControllerTest < ActionDispatch::IntegrationTest
   test "create adds a loan and redirects" do
     member = members(:one)
     assert_difference -> { Loan.count }, 1 do
-      post loans_url, params: { loan: { member_id: member.id } }
+      assert_difference -> { GroupTransaction.count }, 1 do
+        post loans_url, params: { loan: { member_id: member.id, amount: 50, interest_rate: 5.0, tenure_months: 12 } }
+      end
     end
     assert_redirected_to loan_path(Loan.last)
+    loan = Loan.last
+    assert_equal 50, loan.amount
+    assert_equal 5.0, loan.interest_rate
+    assert_equal 12, loan.tenure_months
+    assert GroupTransaction.where(transaction_type: "loan_disbursement").exists?
   end
 
   test "index redirects to login when not signed in" do

@@ -16,12 +16,32 @@ class LoanRepaymentsController < ApplicationController
 
   def create
     @repayment = LoanRepayment.new(repayment_params)
-    if @repayment.save
+
+    ActiveRecord::Base.transaction do
+      if @repayment.save
+        # Repayments flow into the group treasury as a deposit.
+        group_account = GroupAccount.order(:id).first
+        if group_account
+          GroupTransaction.create!(
+            group_account: group_account,
+            amount: @repayment.total_amount,
+            transaction_type: "deposit"
+          )
+        end
+      else
+        raise ActiveRecord::Rollback
+      end
+    end
+
+    if @repayment.persisted?
       redirect_to @repayment, notice: "Loan repayment was recorded."
     else
       @loans = Loan.where(deleted_at: nil).order(:id)
       render :new, status: :unprocessable_entity
     end
+  rescue ActiveRecord::RecordInvalid
+    @loans = Loan.where(deleted_at: nil).order(:id)
+    render :new, status: :unprocessable_entity
   end
 
   private
@@ -37,6 +57,6 @@ class LoanRepaymentsController < ApplicationController
   end
 
   def repayment_params
-    params.require(:loan_repayment).permit(:loan_id, :amount)
+    params.require(:loan_repayment).permit(:loan_id, :principal_amount, :interest_amount, :date)
   end
 end
